@@ -490,13 +490,13 @@
         {
           name: "ฝ่ายขาย 1 (คุณฝน)",
           lineId: "0842474145",
-          โทร : "084-247-4145",
+          Tel: "084-247-4145",
           lineUrl: "https://line.me/ti/p/_wT7ryjdyR"
         },
         {
           name: "ฝ่ายขาย 2 (คุณอี๊ด)",
           lineId: "0834644795",
-          โทร : "083-464-4795",
+          Tel: "083-464-4795",
           lineUrl: "https://line.me/ti/p/PSK-Iz7RhB"
         }
       ]
@@ -1317,18 +1317,23 @@
     }
 
     function openLineModal(label) {
-      document.getElementById('lineModalProduct').textContent = 'รุ่นที่สนใจ: ' + label;
-      const salesList = document.getElementById('salesList');
-      salesList.innerHTML = SHOP_CONFIG.sales.map((s, i) => `
-        <div class="line-id-box">
-          <div style="font-weight:600; margin-bottom:4px;">${s.name}</div>
-          <div style="font-size:0.86rem; margin-bottom:8px;">LINE ID: <strong>${s.lineId}</strong></div>
-          <a class="btn-add-line" href="${s.lineUrl}" target="_blank" rel="noopener">แอดไลน์ ${s.name}</a>
-          <button class="btn-copy-line" id="copyBtn${i}" onclick="copyLineId('${s.lineId}', 'copyBtn${i}')">คัดลอก LINE ID</button>
-        </div>
-      `).join('');
-      document.getElementById('lineModal').classList.add('open');
-    }
+  document.getElementById('lineModalProduct').textContent = 'รุ่นที่สนใจ: ' + label;
+  const salesList = document.getElementById('salesList');
+  salesList.innerHTML = SHOP_CONFIG.sales.map((s, i) => {
+    const phone = s['โทร'] || s.phone || '';
+    const rawPhone = phone.replace(/[^0-9+]/g, '');
+    return `
+      <div class="line-id-box">
+        <div style="font-weight:600; margin-bottom:4px;">${s.name}</div>
+        <div style="font-size:0.86rem; margin-bottom:4px;">LINE ID: <strong>${s.lineId}</strong></div>
+        ${phone ? `<div style="font-size:0.86rem; margin-bottom:8px;">โทร: <a href="tel:${rawPhone}" style="font-weight:700; color:#0f172a; text-decoration:none;">${phone}</a></div>` : ''}
+        <a class="btn-add-line" href="${s.lineUrl}" target="_blank" rel="noopener">แอดไลน์ ${s.name}</a>
+        <button class="btn-copy-line" id="copyBtn${i}" onclick="copyLineId('${s.lineId}', 'copyBtn${i}')">คัดลอก LINE ID</button>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('lineModal').classList.add('open');
+}
 
     function closeLineModal(event) {
       if (!event || event.target.id === 'lineModal') {
