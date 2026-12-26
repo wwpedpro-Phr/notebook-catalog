@@ -178,6 +178,52 @@
       object-fit: cover;
       display: block;
     }
+    /* สถานะสินค้าหมด */
+    .card.is-sold-out {
+      opacity: 0.82;
+    }
+    .card.is-sold-out:hover {
+      transform: none;
+      box-shadow: var(--shadow);
+    }
+    .card-img-wrap.is-disabled {
+      cursor: not-allowed;
+    }
+    .sold-out-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.48);
+      pointer-events: none;
+    }
+    .sold-out-label {
+      display: inline-block;
+      padding: 10px 28px;
+      border: 2px solid #fff;
+      border-radius: 10px;
+      background: #b91c1c;
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    }
+    .btn-disabled {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #e2e8f0;
+      color: #64748b;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.88rem;
+      text-align: center;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
     .card-tag {
       position: absolute;
       top: 10px;
@@ -506,6 +552,8 @@
     // 2. รายการสินค้าทั้งหมด 40 รุ่น (1.jpg - 40.jpg)
     // =========================================================================
     const PRODUCTS = [
+      // สินค้าหมด: เพิ่ม outOfStock: true, ในข้อมูลสินค้ารุ่นนั้น
+      // สินค้าพร้อมขาย: ลบ outOfStock หรือกำหนด outOfStock: false
       // --- ASUS (1.jpg - 19.jpg) ---
       {
         section: "ASUS",
@@ -1172,6 +1220,7 @@
         display: '15.6" FHD (120Hz)',
         gpu: "AMD Radeon Graphics",
         software: "Windows 11 Home / Office Home & Student 2024",
+	outOfStock: true,
         price: 20990,
         discount: "กดไลก์ + กดแชร์ หรือ กดแชร์ + เช็กอิน รับส่วนลด 300.-",
         installment: "รับประกัน 2 ปี Onsite Service • บริการหลังการขายฟรีตลอดอายุการใช้งาน"
@@ -1226,11 +1275,13 @@
 
     function renderCard(p) {
       const safeLabel = `${p.name} (${p.model})`.replace(/'/g, "\\'");
+      const soldOut = p.outOfStock === true;
       return `
-        <div class="card">
-          <div class="card-img-wrap" onclick="openModal('${p.image}')">
+        <div class="card ${soldOut ? 'is-sold-out' : ''}">
+          <div class="card-img-wrap ${soldOut ? 'is-disabled' : ''}" ${soldOut ? '' : `onclick="openModal('${p.image}')"`}>
             ${p.tag ? `<span class="card-tag">${p.tag}</span>` : ''}
             <img src="${p.image}" alt="${p.name} ${p.model}" loading="lazy">
+            ${soldOut ? '<div class="sold-out-overlay"><span class="sold-out-label">สินค้าหมด</span></div>' : ''}
           </div>
           <div class="card-body">
             <div class="card-title">${p.name}</div>
@@ -1249,8 +1300,11 @@
               <div class="price-installment">${p.installment}</div>
             </div>
             <div class="btn-group">
-              <button class="btn-line" type="button" onclick="openLineModal('${safeLabel}')">ติดต่อ LINE ฝ่ายขาย</button>
-              <a class="btn-fb" href="${SHOP_CONFIG.facebookUrl}" target="_blank" rel="noopener">สอบถามทาง Facebook</a>
+              ${soldOut
+                ? '<span class="btn-disabled" aria-disabled="true">สินค้าหมด • ไม่สามารถสั่งซื้อได้</span>'
+                : `<button class="btn-line" type="button" onclick="openLineModal('${safeLabel}')">ติดต่อ LINE ฝ่ายขาย</button>
+                   <a class="btn-fb" href="${SHOP_CONFIG.facebookUrl}" target="_blank" rel="noopener">สอบถามทาง Facebook</a>`
+              }
             </div>
           </div>
         </div>
