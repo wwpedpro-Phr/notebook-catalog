@@ -473,7 +473,7 @@
   <!-- Modal ติดต่อ LINE ฝ่ายขาย -->
   <div class="line-modal" id="lineModal" onclick="closeLineModal(event)">
     <div class="line-modal-card">
-      <button class="line-modal-close" onclick="closeLineModal()">&times;</button>
+      <button class="line-modal-close" type="button" onclick="closeLineModal()">&times;</button>
       <div class="line-modal-title">ติดต่อ LINE ฝ่ายขาย</div>
       <div class="line-modal-model" id="lineModalProduct">-</div>
       <div id="salesList"></div>
@@ -490,13 +490,13 @@
         {
           name: "ฝ่ายขาย 1 (คุณฝน)",
           lineId: "0842474145",
-          Tel: "084-247-4145",
+          phone: "084-247-4145",
           lineUrl: "https://line.me/ti/p/_wT7ryjdyR"
         },
         {
           name: "ฝ่ายขาย 2 (คุณอี๊ด)",
           lineId: "0834644795",
-          Tel: "083-464-4795",
+          phone: "083-464-4795",
           lineUrl: "https://line.me/ti/p/PSK-Iz7RhB"
         }
       ]
@@ -1317,23 +1317,25 @@
     }
 
     function openLineModal(label) {
-  document.getElementById('lineModalProduct').textContent = 'รุ่นที่สนใจ: ' + label;
-  const salesList = document.getElementById('salesList');
-  salesList.innerHTML = SHOP_CONFIG.sales.map((s, i) => {
-    const phone = s['โทร'] || s.phone || '';
-    const rawPhone = phone.replace(/[^0-9+]/g, '');
-    return `
-      <div class="line-id-box">
-        <div style="font-weight:600; margin-bottom:4px;">${s.name}</div>
-        <div style="font-size:0.86rem; margin-bottom:4px;">LINE ID: <strong>${s.lineId}</strong></div>
-        ${phone ? `<div style="font-size:0.86rem; margin-bottom:8px;">โทร: <a href="tel:${rawPhone}" style="font-weight:700; color:#0f172a; text-decoration:none;">${phone}</a></div>` : ''}
-        <a class="btn-add-line" href="${s.lineUrl}" target="_blank" rel="noopener">แอดไลน์ ${s.name}</a>
-        <button class="btn-copy-line" id="copyBtn${i}" onclick="copyLineId('${s.lineId}', 'copyBtn${i}')">คัดลอก LINE ID</button>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('lineModal').classList.add('open');
-}
+      document.getElementById('lineModalProduct').textContent = 'รุ่นที่สนใจ: ' + label;
+      const salesList = document.getElementById('salesList');
+      salesList.innerHTML = SHOP_CONFIG.sales.map(function(s, i) {
+        var phoneText = s.phone || s['โทร'] || '';
+        var telHref = phoneText.replace(/[^0-9+]/g, '');
+        var phoneHtml = phoneText
+          ? '<div style="font-size:0.88rem; margin-bottom:8px;">โทร: <a href="tel:' + telHref + '" style="font-weight:700; color:#0f172a; text-decoration:underline;">' + phoneText + '</a></div>'
+          : '';
+        return '' +
+          '<div class="line-id-box">' +
+            '<div style="font-weight:600; margin-bottom:4px;">' + s.name + '</div>' +
+            '<div style="font-size:0.86rem; margin-bottom:4px;">LINE ID: <strong>' + s.lineId + '</strong></div>' +
+            phoneHtml +
+            '<a class="btn-add-line" href="' + s.lineUrl + '" target="_blank" rel="noopener">แอดไลน์ ' + s.name + '</a>' +
+            '<button class="btn-copy-line" type="button" id="copyBtn' + i + '" onclick="copyLineId(\'' + s.lineId + '\', \'copyBtn' + i + '\')">คัดลอก LINE ID</button>' +
+          '</div>';
+      }).join('');
+      document.getElementById('lineModal').classList.add('open');
+    }
 
     function closeLineModal(event) {
       if (!event || event.target.id === 'lineModal') {
